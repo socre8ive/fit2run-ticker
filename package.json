@@ -1,0 +1,13 @@
+{
+  "name": "ticker-dev",
+  "version": "1.0.0",
+  "description": "Fit2Run Ticker Development Environment",
+  "scripts": {
+    "dev": "nodemon --watch . --ext html,js,php,py --exec 'echo \"Files changed, ticker updated: $(date)\"' --ignore node_modules/",
+    "serve": "python3 -m http.server 8080",
+    "dev-server": "python3 dev-server.py"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

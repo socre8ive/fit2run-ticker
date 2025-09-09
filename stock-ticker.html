@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📈 Fit2Run Stock-Style Ticker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #ffffff;
+            font-family: 'Courier New', monospace;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        .header-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 3px 10px;
+            position: relative;
+        }
+        
+        .logo {
+            max-height: 25px;
+            height: auto;
+        }
+        
+        .refresh-button {
+            position: absolute;
+            right: 10px;
+            padding: 4px 8px;
+            background: #00ff88;
+            color: #000;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 10px;
+        }
+        
+        .refresh-button:hover {
+            background: #00dd77;
+        }
+        
+        .ticker-container {
+            background: linear-gradient(to bottom, #1a1a2e, #16213e, #0f3460);
+            border-top: 2px solid #00ff88;
+            border-bottom: 2px solid #00ff88;
+            border-radius: 8px;
+            height: calc(100vh - 35px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ticker-tape {
+            background: #000;
+            height: 50px;
+            position: relative;
+            overflow: hidden;
+            border-top: 2px solid #00ff00;
+            border-bottom: 2px solid #00ff00;
+        }
+        
+        .ticker-content {
+            position: absolute;
+            top: 0;
+            left: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            animation: scroll-left 60s linear infinite;
+        }
+        
+        .ticker-item {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 40px;
+            height: 100%;
+            border-right: 1px solid #333;
+            min-width: 300px;
+        }
+        
+        .store-name {
+            color: #00ff88;
+            font-size: 18px;
+            font-weight: bold;
+            margin-right: 15px;
+            text-shadow: 0 0 5px #00ff88;
+        }
+        
+        .store-sales {
+            color: #ffaa00;
+            font-size: 16px;
+            margin-right: 15px;
+            text-shadow: 0 0 3px #ffaa00;
+        }
+        
+        .store-goal {
+            color: #ff6b6b;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .store-goal.positive {
+            color: #00ff88;
+        }
+        
+        .store-goal.negative {
+            color: #ff4757;
+        }
+        
+        .employee-ticker {
+            margin-top: 10px;
+            background: #111;
+            border-top: 2px solid #39FF14;
+            border-bottom: 2px solid #39FF14;
+            height: 40px;
+        }
+        
+        .employee-ticker .ticker-content {
+            animation: scroll-left 30s linear infinite;
+        }
+        
+        .employee-item {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 40px;
+            height: 100%;
+            border-right: 1px solid #444;
+            min-width: 320px;
+        }
+        
+        .employee-name {
+            color: #39FF14;
+            font-size: 16px;
+            font-weight: bold;
+            margin-right: 15px;
+            text-shadow: 0 0 5px #39FF14;
+        }
+        
+        .employee-store {
+            color: #00BFFF;
+            font-size: 14px;
+            margin-right: 15px;
+            text-shadow: 0 0 3px #00BFFF;
+        }
+        
+        .employee-sales {
+            color: #FF69B4;
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 0 0 3px #FF69B4;
+        }
+        
+        .sales-leaders-label {
+            color: #00BFFF;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 0 0 8px #00BFFF, 0 0 15px #00BFFF;
+            margin-right: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .ticker-label {
+            border-right: 2px solid #00BFFF;
+            padding-right: 30px;
+            margin-right: 10px;
+        }
+        
+        .mvp-employee {
+            background: linear-gradient(90deg, rgba(57,255,20,0.3) 0%, rgba(255,105,180,0.2) 50%, rgba(0,191,255,0.3) 100%);
+            border: 2px solid #39FF14;
+            border-radius: 5px;
+            animation: rainbow-border 3s ease-in-out infinite;
+        }
+        
+        .mvp-employee .employee-name {
+            color: #39FF14;
+            text-shadow: 0 0 10px #39FF14, 0 0 20px #39FF14;
+            animation: neon-glow 2s ease-in-out infinite alternate;
+        }
+        
+        .mvp-employee .employee-sales {
+            color: #FFD700;
+            font-weight: bold;
+            text-shadow: 0 0 5px #FFD700;
+        }
+        
+        .mvp-crown {
+            color: #00BFFF;
+            margin-right: 8px;
+            font-size: 20px;
+            text-shadow: 0 0 10px #00BFFF, 0 0 20px #00BFFF, 0 0 30px #00BFFF;
+            animation: electric-pulse 1s ease-in-out infinite;
+            display: inline-block;
+        }
+        
+        @keyframes rainbow-border {
+            0% { border-color: #39FF14; }
+            33% { border-color: #FF69B4; }
+            66% { border-color: #00BFFF; }
+            100% { border-color: #39FF14; }
+        }
+        
+        @keyframes neon-glow {
+            from { text-shadow: 0 0 10px #39FF14, 0 0 20px #39FF14; }
+            to { text-shadow: 0 0 15px #39FF14, 0 0 30px #39FF14, 0 0 40px #39FF14; }
+        }
+        
+        @keyframes electric-pulse {
+            0% { 
+                transform: scale(1) rotate(0deg);
+                text-shadow: 0 0 10px #00BFFF, 0 0 20px #00BFFF, 0 0 30px #00BFFF;
+            }
+            50% { 
+                transform: scale(1.2) rotate(5deg);
+                text-shadow: 0 0 15px #00BFFF, 0 0 30px #00BFFF, 0 0 45px #00BFFF, 0 0 60px #00BFFF;
+            }
+            100% { 
+                transform: scale(1) rotate(0deg);
+                text-shadow: 0 0 10px #00BFFF, 0 0 20px #00BFFF, 0 0 30px #00BFFF;
+            }
+        }
+        
+        @keyframes scroll-left {
+            0% {
+                transform: translateX(0%);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+        
+        .status-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #00ff88;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        
+        .ticker-stats {
+            background: rgba(0, 0, 0, 0.8);
+            color: #00ff88;
+            padding: 10px;
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid #333;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 10px;
+            opacity: 0.7;
+            margin-bottom: 2px;
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 0 0 5px currentColor;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 80px;
+            color: #ffaa00;
+            font-size: 16px;
+        }
+        
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s infinite;
+        }
+        
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+        
+        /* Landscape phone optimization */
+        @media screen and (max-height: 500px) and (orientation: landscape) {
+            .header-section {
+                padding: 2px 10px;
+            }
+            
+            .logo {
+                max-height: 20px;
+            }
+            
+            .ticker-container {
+                height: calc(100vh - 28px);
+            }
+            
+            .ticker-tape {
+                height: 40px;
+            }
+            
+            .employee-ticker {
+                margin-top: 5px;
+                height: 35px;
+            }
+            
+            .ticker-stats {
+                padding: 5px;
+            }
+            
+            .stat-label {
+                font-size: 9px;
+                margin-bottom: 1px;
+            }
+            
+            .stat-value {
+                font-size: 14px;
+            }
+            
+            .status-bar {
+                bottom: 5px;
+                font-size: 10px;
+            }
+            
+            /* Keep text readable in ticker items */
+            .store-name {
+                font-size: 16px;
+            }
+            
+            .store-sales {
+                font-size: 14px;
+            }
+            
+            .store-goal {
+                font-size: 14px;
+            }
+            
+            .employee-name {
+                font-size: 14px;
+                color: #39FF14;
+            }
+            
+            .employee-store {
+                font-size: 12px;
+                color: #00BFFF;
+            }
+            
+            .employee-sales {
+                font-size: 14px;
+                color: #FF69B4;
+            }
+            
+            .sales-leaders-label {
+                font-size: 14px;
+                letter-spacing: 1px;
+                margin-right: 20px;
+            }
+            
+            .ticker-label {
+                padding-right: 20px;
+            }
+        }
+        
+        /* Extra compact for very small landscape screens */
+        @media screen and (max-height: 400px) and (orientation: landscape) {
+            .header-section {
+                display: none; /* Hide header on very small screens */
+            }
+            
+            .ticker-container {
+                height: 100vh;
+            }
+            
+            .ticker-tape {
+                height: 35px;
+            }
+            
+            .employee-ticker {
+                height: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-section">
+        <img src="fit2run-logo.png" alt="Fit2Run Logo" class="logo">
+        <button id="refreshBtn" class="refresh-button">REFRESH</button>
+    </div>
+    
+    <div class="ticker-container">        
+        <div class="ticker-tape" id="tickerTape">
+            <div class="loading">LOADING STORE DATA</div>
+        </div>
+        
+        <div class="ticker-tape employee-ticker" id="employeeTicker">
+            <div class="loading">LOADING EMPLOYEE DATA</div>
+        </div>
+        
+        <div class="ticker-stats" id="tickerStats">
+            <div class="stat-item">
+                <div class="stat-label">TOTAL STORES</div>
+                <div class="stat-value" id="totalStores">--</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">TOTAL ORDERS</div>
+                <div class="stat-value" id="totalOrders" style="color: #ff6b6b;">--</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">STORES TOTAL</div>
+                <div class="stat-value" id="totalSales" style="color: #ffaa00;">--</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">TOP SALE</div>
+                <div class="stat-value" id="topSale" style="color: #ff6b6b;">--</div>
+            </div>
+        </div>
+        
+        <div class="status-bar" id="statusBar">
+            Initializing data feed...
+        </div>
+    </div>
+
+    <script>
+        class StockTicker {
+            constructor() {
+                this.tickerTape = document.getElementById('tickerTape');
+                this.employeeTicker = document.getElementById('employeeTicker');
+                this.statusBar = document.getElementById('statusBar');
+                this.totalStores = document.getElementById('totalStores');
+                this.totalOrders = document.getElementById('totalOrders');
+                this.totalSales = document.getElementById('totalSales');
+                this.topSale = document.getElementById('topSale');
+                
+                this.fetchData();
+                setInterval(() => this.fetchData(), 60000); // Update every 60 seconds
+            }
+            
+            async fetchData() {
+                try {
+                    console.log('Starting data fetch...');
+                    this.statusBar.textContent = 'Fetching live data...';
+                    
+                    const response = await fetch('/ticker-data.js?t=' + Date.now(), {
+                        cache: 'no-cache',
+                        headers: {
+                            'Cache-Control': 'no-cache',
+                            'Pragma': 'no-cache'
+                        }
+                    });
+                    console.log('Response status:', response.status);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    console.log('Data received:', data);
+                    
+                    if (!data.success) {
+                        throw new Error(data.error || 'API error');
+                    }
+                    
+                    console.log('Rendering ticker with', data.stores.length, 'stores');
+                    this.renderTicker(data.stores, data.forecasts || {});
+                    this.renderEmployeeTicker(data.employee_leaderboard || [], data.store_mvps || {});
+                    this.updateStats(data.stores, data.forecasts || {}, data.highest_sale || {}, data.stores_total, data.forecast_total, data.percent_to_goal);
+                    
+                    const updateTime = new Date().toLocaleTimeString();
+                    const dataTime = data.timestamp ? new Date(data.timestamp).toLocaleTimeString() : 'Unknown';
+                    this.statusBar.textContent = `Live data • ${data.stores.length} stores • Data: ${dataTime} • Refreshed: ${updateTime}`;
+                    
+                } catch (error) {
+                    console.error('Error fetching data:', error);
+                    this.statusBar.textContent = 'ERROR: ' + error.message;
+                    this.showError(error.message);
+                }
+            }
+            
+            renderTicker(stores, forecasts) {
+                // Check if ticker content already exists
+                let tickerContent = this.tickerTape.querySelector('.ticker-content');
+                
+                if (!tickerContent) {
+                    // First time - create the ticker content
+                    this.tickerTape.innerHTML = '';
+                    tickerContent = document.createElement('div');
+                    tickerContent.className = 'ticker-content';
+                } else {
+                    // Update existing content without restarting animation
+                    tickerContent.innerHTML = '';
+                }
+                
+                // Add each store to ticker
+                stores.forEach(store => {
+                    const item = document.createElement('div');
+                    item.className = 'ticker-item';
+                    
+                    const forecast = forecasts[store.store_name];
+                    let goalDisplay = '--';
+                    let goalClass = '';
+                    
+                    if (forecast !== undefined && forecast !== null) {
+                        if (forecast === 0) {
+                            // Store has 0 forecast
+                            goalDisplay = '0%';
+                            goalClass = '';
+                        } else {
+                            const goalPercent = Math.round((store.total_sales / forecast) * 100);
+                            goalClass = goalPercent >= 100 ? 'positive' : goalPercent >= 75 ? '' : 'negative';
+                            goalDisplay = goalPercent + '%';
+                        }
+                    }
+                    
+                    item.innerHTML = `
+                        <span class="store-name">${store.store_name}</span>
+                        <span class="store-sales">$${Math.round(store.total_sales)}</span>
+                        <span class="store-goal ${goalClass}">${goalDisplay}</span>
+                    `;
+                    
+                    tickerContent.appendChild(item);
+                });
+                
+                // Add grand total
+                const totalSales = stores.reduce((sum, store) => sum + store.total_sales, 0);
+                const totalForecast = stores.reduce((sum, store) => {
+                    const forecast = forecasts[store.store_name];
+                    return forecast ? sum + forecast : sum;
+                }, 0);
+                
+                
+                // Only append if it's the first time (not already in DOM)
+                if (!tickerContent.parentNode) {
+                    this.tickerTape.appendChild(tickerContent);
+                }
+            }
+            
+            renderEmployeeTicker(employees, storeMVPs) {
+                // Check if employee ticker content already exists
+                let employeeContent = this.employeeTicker.querySelector('.ticker-content');
+                
+                if (!employeeContent) {
+                    // First time - create the employee ticker content
+                    this.employeeTicker.innerHTML = '';
+                    employeeContent = document.createElement('div');
+                    employeeContent.className = 'ticker-content';
+                } else {
+                    // Update existing content without restarting animation
+                    employeeContent.innerHTML = '';
+                }
+                
+                // Add the "Sales leaders today:" label first
+                const labelItem = document.createElement('div');
+                labelItem.className = 'employee-item ticker-label';
+                labelItem.innerHTML = '<span class="sales-leaders-label">Sales leaders today:</span>';
+                employeeContent.appendChild(labelItem);
+                
+                if (employees.length === 0) {
+                    // No employee data available
+                    const noDataItem = document.createElement('div');
+                    noDataItem.className = 'employee-item';
+                    noDataItem.innerHTML = '<span class="employee-name">NO EMPLOYEE DATA TODAY</span>';
+                    employeeContent.appendChild(noDataItem);
+                } else {
+                    // Add each employee to ticker
+                    employees.forEach(employee => {
+                        const item = document.createElement('div');
+                        
+                        // Check if this employee is a store MVP
+                        const isMVP = storeMVPs[employee.location] && 
+                                     storeMVPs[employee.location].employee_name === employee.employee_name;
+                        
+                        item.className = isMVP ? 'employee-item mvp-employee' : 'employee-item';
+                        
+                        const crownIcon = isMVP ? '<span class="mvp-crown">⚡</span>' : '';
+                        
+                        item.innerHTML = `
+                            ${crownIcon}
+                            <span class="employee-name">${employee.employee_name}</span>
+                            <span class="employee-store">${employee.location}</span>
+                            <span class="employee-sales">$${Math.round(employee.daily_sales)}</span>
+                        `;
+                        
+                        employeeContent.appendChild(item);
+                    });
+                }
+                
+                // Only append if it's the first time (not already in DOM)
+                if (!employeeContent.parentNode) {
+                    this.employeeTicker.appendChild(employeeContent);
+                }
+            }
+            
+            updateStats(stores, forecasts, highestSale, storesTotal, forecastTotal, percentToGoal) {
+                const totalOrderCount = stores.reduce((sum, store) => sum + store.total_orders, 0);
+                
+                this.totalStores.textContent = stores.length;
+                this.totalOrders.textContent = totalOrderCount;
+                
+                // Display stores total (excluding ECOM) and % to goal
+                if (storesTotal !== undefined && forecastTotal !== undefined && percentToGoal !== undefined) {
+                    this.totalSales.innerHTML = `$${Math.round(storesTotal).toLocaleString()} <small>(${percentToGoal.toFixed(1)}%)</small>`;
+                } else {
+                    // Fallback to old calculation
+                    const totalSales = stores.reduce((sum, store) => sum + store.total_sales, 0);
+                    this.totalSales.textContent = '$' + Math.round(totalSales).toLocaleString();
+                }
+                
+                // Display highest sale information
+                if (highestSale && highestSale.amount) {
+                    let displayText = `$${Math.round(highestSale.amount)}<br><small>${highestSale.store}`;
+                    if (highestSale.associate && highestSale.associate.trim()) {
+                        displayText += `, ${highestSale.associate}`;
+                    }
+                    displayText += `</small>`;
+                    this.topSale.innerHTML = displayText;
+                    this.topSale.style.color = '#ffaa00';
+                } else {
+                    this.topSale.textContent = '--';
+                    this.topSale.style.color = '#ff6b6b';
+                }
+            }
+            
+            showError(message) {
+                this.tickerTape.innerHTML = `
+                    <div class="loading" style="color: #ff4757;">
+                        DATABASE CONNECTION ERROR
+                    </div>
+                `;
+                this.statusBar.textContent = `Error: ${message}`;
+            }
+        }
+        
+        // Initialize ticker when page loads
+        window.addEventListener('load', () => {
+            const ticker = new StockTicker();
+            
+            // Add refresh button functionality
+            document.getElementById('refreshBtn').addEventListener('click', () => {
+                console.log('Manual refresh triggered');
+                ticker.fetchData();
+            });
+        });
+    </script>
+</body>
+</html>
